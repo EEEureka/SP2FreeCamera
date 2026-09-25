@@ -24,9 +24,21 @@ namespace Assets.Scripts.Input
 namespace Rewired
 {
     public enum ControllerType { Keyboard, Joystick }
+    public enum KeyboardKeyCode
+    {
+        None = 0,
+        Alpha0 = 48,
+        Equals = 61,
+        A = 97,
+        D = 100,
+        E = 101,
+        Q = 113,
+        S = 115,
+        W = 119
+    }
     public sealed class ActionElementMap
     {
-        public KeyCode keyCode;
+        public KeyboardKeyCode keyCode { get; set; }
         public bool hasModifiers, FailWrites;
         private bool _enabled = true;
         public bool enabled
@@ -164,7 +176,12 @@ namespace SP2FreeCamera.Tests
         private static ActionElementMap AddBinding(KeyCode key, int category = 1, bool enabled = true,
             bool modifiers = false, ControllerType type = ControllerType.Keyboard)
         {
-            var binding = new ActionElementMap { keyCode = key, enabled = enabled, hasModifiers = modifiers };
+            var binding = new ActionElementMap
+            {
+                keyCode = (KeyboardKeyCode)(int)key,
+                enabled = enabled,
+                hasModifiers = modifiers
+            };
             var map = new ControllerMap { categoryId = category, controllerType = type };
             map.Elements.Add(binding); ReInput.players.Player.controllers.maps.Items.Add(map);
             return binding;

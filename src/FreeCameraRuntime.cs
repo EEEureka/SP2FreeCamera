@@ -10,7 +10,6 @@ using Assets.Scripts.Input;
 using Assets.Scripts.Scenes.Startup;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace SP2FreeCamera
@@ -60,8 +59,6 @@ namespace SP2FreeCamera
         private bool _menuCursorVisible;
         private CameraManagerScript _menuCursorOwnerManager;
         private CameraController _menuCursorOwnerController;
-        private int _menuCursorOwnerSceneHandle = -1;
-
         private string _statusText = "就绪";
         private float _statusExpiresAt;
         private string _gameUiToggleBindingText;
@@ -440,6 +437,25 @@ namespace SP2FreeCamera
         internal void ExitFreeCamera()
         {
             StopSession(true, true, true, "自由相机已关闭。", false);
+        }
+
+        internal void OnCameraSelectionCompleted(CameraManagerScript manager)
+        {
+            if (!_active || manager == null || manager != _cameraManager ||
+                manager.Controller == _freeCameraController)
+            {
+                return;
+            }
+
+            // Release input ownership in the same SelectCamera call. Waiting
+            // for this component's next Update leaves one frame in which the
+            // native camera is visible while freecam still blocks screen drag.
+            StopSession(
+                false,
+                false,
+                false,
+                "游戏已切换到其他相机，自由相机已退出。",
+                true);
         }
 
         internal void ToggleFastMode()
@@ -872,7 +888,6 @@ namespace SP2FreeCamera
                     _menuCursorOwnerController = _menuCursorOwnerManager != null
                         ? _menuCursorOwnerManager.Controller
                         : null;
-                    _menuCursorOwnerSceneHandle = SceneManager.GetActiveScene().handle;
                 }
 
                 ForcePointerAvailable();
@@ -1203,7 +1218,6 @@ namespace SP2FreeCamera
                     _menuCursorOwnerController = _menuCursorOwnerManager != null
                         ? _menuCursorOwnerManager.Controller
                         : null;
-                    _menuCursorOwnerSceneHandle = SceneManager.GetActiveScene().handle;
                 }
                 ForcePointerAvailable();
             }
@@ -1345,8 +1359,7 @@ namespace SP2FreeCamera
                 ? currentManager.Controller
                 : null;
             return currentManager == _menuCursorOwnerManager &&
-                currentController == _menuCursorOwnerController &&
-                SceneManager.GetActiveScene().handle == _menuCursorOwnerSceneHandle;
+                currentController == _menuCursorOwnerController;
         }
 
         private void DiscardMenuCursorSnapshot()
@@ -1354,7 +1367,6 @@ namespace SP2FreeCamera
             _menuCursorSnapshotValid = false;
             _menuCursorOwnerManager = null;
             _menuCursorOwnerController = null;
-            _menuCursorOwnerSceneHandle = -1;
         }
 
         private bool CanEnterFromHotkey()

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Assets.Scripts.Input;
 using BepInEx.Logging;
 using Rewired;
@@ -18,6 +19,19 @@ namespace SP2FreeCamera
         private const string CraftCategoryName = "Craft";
         private const string CharacterCategoryName = "Character";
         private const float RefreshIntervalSeconds = 1f;
+
+        // Rewired 1.1 changed ActionElementMap.keyCode's return type from
+        // UnityEngine.KeyCode to Rewired.KeyboardKeyCode. The numeric values
+        // remain aligned, but a direct property call bakes the return type into
+        // IL and throws MissingMethodException on the other Rewired version.
+        private static readonly PropertyInfo ElementMapKeyCodeProperty =
+            typeof(ActionElementMap).GetProperty(
+                "keyCode",
+                BindingFlags.Instance | BindingFlags.Public);
+        private static readonly FieldInfo ElementMapKeyCodeField =
+            typeof(ActionElementMap).GetField(
+                "keyCode",
+                BindingFlags.Instance | BindingFlags.Public);
 
         private readonly ManualLogSource _logger;
         private readonly List<CapturedBinding> _capturedBindings = new List<CapturedBinding>(16);
@@ -364,7 +378,40 @@ namespace SP2FreeCamera
                 return false;
             }
 
-            return _movementKeys.Contains(elementMap.keyCode);
+            KeyCode keyCode;
+            return TryGetUnityKeyCode(elementMap, out keyCode) &&
+                _movementKeys.Contains(keyCode);
+        }
+
+        private static bool TryGetUnityKeyCode(ActionElementMap elementMap, out KeyCode keyCode)
+        {
+            keyCode = KeyCode.None;
+            object value;
+            if (ElementMapKeyCodeProperty != null)
+            {
+                value = ElementMapKeyCodeProperty.GetValue(elementMap, null);
+            }
+            else if (ElementMapKeyCodeField != null)
+            {
+                // Retained for the small source-level test double and unusual
+                // Rewired compatibility shims.
+                value = ElementMapKeyCodeField.GetValue(elementMap);
+            }
+            else
+            {
+                return false;
+            }
+
+            try
+            {
+                keyCode = (KeyCode)Convert.ToInt32(value);
+                return true;
+            }
+            catch (Exception)
+            {
+                keyCode = KeyCode.None;
+                return false;
+            }
         }
 
         private void LogCaptureWarning(string message, Exception exception)

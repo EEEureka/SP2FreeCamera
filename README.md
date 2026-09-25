@@ -3,8 +3,8 @@
 # SP2 Free Camera
 
 `SP2 Free Camera` is a local free-camera plugin for the Windows x64 edition of
-`SimplePlanes 2`. The current version is `0.6.11`. It uses the BepInEx 5 Mono x64
-runtime and is built for game version `0.7.6.100f`. The plugin only controls the
+`SimplePlanes 2`. The current version is `0.6.12`. It uses the BepInEx 5 Mono x64
+runtime and is built for game version `0.7.8.103`. The plugin only controls the
 local camera and local UI: it does not modify vehicle physics, send network
 messages, or depend on other custom plugins.
 
@@ -12,7 +12,7 @@ messages, or depend on other custom plugins.
 
 The `release` directory contains a ready-to-install archive:
 
-[`release/SP2FreeCamera-v0.6.11-win-x64.zip`](release/SP2FreeCamera-v0.6.11-win-x64.zip)
+[`release/SP2FreeCamera-v0.6.12-win-x64.zip`](release/SP2FreeCamera-v0.6.12-win-x64.zip)
 
 The archive includes both the Free Camera DLL and the complete BepInEx `5.4.23.5`
 Windows x64 runtime, so BepInEx does not need to be installed separately.
@@ -78,6 +78,11 @@ be changed from either the quick menu or the full settings menu.
 
 Entering free camera immediately resets roll to zero, leveling the horizon while
 retaining the current camera position, heading, pitch and FOV.
+
+Free camera is entered only with `Insert` or its menu button. It is excluded from
+the game's native next/previous-view cycle, so `C` keeps the stock camera order
+(for example, seated first person wraps to Chase). Switching from freecam to a
+native view releases the plugin's pointer ownership in that same camera switch.
 
 HUD target boxes do not interrupt left-mouse dragging or block wheel input. You
 can start a drag over a target box and continue across its boundary. This applies

@@ -29,6 +29,7 @@ $controller = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'src\FreeCameraC
 $runtime = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'src\FreeCameraRuntime.cs') -Raw -Encoding UTF8
 $controllerMethods = @(
     'public override void OnSelected()',
+    'public override void OnDeselected()',
     'private void SyncLookAnglesFromCamera(bool resetRoll = false)',
     'internal void ProcessFrame(float unscaledDeltaTime)',
     'private void ProcessPointerInput()',

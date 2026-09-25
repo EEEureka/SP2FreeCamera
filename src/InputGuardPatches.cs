@@ -37,6 +37,17 @@ namespace SP2FreeCamera
         }
 
         [HarmonyPostfix]
+        [HarmonyPatch(typeof(CameraManagerScript), "SelectCamera")]
+        private static void CameraSelectionPostfix(CameraManagerScript __instance)
+        {
+            FreeCameraRuntime runtime = FreeCameraRuntime.Instance;
+            if (runtime != null)
+            {
+                runtime.OnCameraSelectionCompleted(__instance);
+            }
+        }
+
+        [HarmonyPostfix]
         [HarmonyPatch(typeof(UserInterface), "get_AllowKeyboardInputs")]
         private static void AllowKeyboardInputsPostfix(ref bool __result)
         {

@@ -26,6 +26,8 @@ Default controls:
 - Mouse wheel: adjust field of view, or desired reference area while automatic FOV is active
 
 Camera entry and mouse input:
+- Free camera is entered only with Insert or its menu button; the native C camera cycle never selects it.
+- Switching to a native camera releases freecam pointer ownership immediately.
 - Entering free camera immediately clears roll while retaining position, heading, pitch and FOV.
 - Target boxes do not interrupt left-mouse dragging or block wheel zoom/reference-area adjustment.
 - Dragging may start over a target box and continue across its boundary; middle-click picking also works.

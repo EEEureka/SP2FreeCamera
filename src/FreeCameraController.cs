@@ -262,6 +262,11 @@ namespace SP2FreeCamera
 
         public override void OnDeselected()
         {
+            // The manager keeps this controller in its private list until the
+            // runtime can unregister it. Native next/previous-view input skips
+            // inactive controllers, so make that short hand-off window unable
+            // to expose freecam through the game's normal camera cycle.
+            IsActive = false;
             ResetInputSmoothing();
             ResetFocusTrackingState();
             ResetCustomProjection();
@@ -270,6 +275,7 @@ namespace SP2FreeCamera
 
         public override void OnDestroy()
         {
+            IsActive = false;
             ResetCustomProjection();
             _focusTarget = null;
             _hasLastFocusGlobalPosition = false;

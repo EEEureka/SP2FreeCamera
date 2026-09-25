@@ -1,1 +1,1 @@
-d1ef108b9d40be0101c7ab1568425d53fab097951cb67dd6011d4afee6698c78  SP2FreeCamera-v0.6.11-win-x64.zip
+ed589f326fed57f9b312e92b75c373850d96a6a4ef0b536450f0e6c07a63aad9  SP2FreeCamera-v0.6.12-win-x64.zip

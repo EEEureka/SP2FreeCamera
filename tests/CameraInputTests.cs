@@ -196,6 +196,7 @@ namespace SP2FreeCamera
         public Transform CameraTransform = new Transform();
         public string Name = "FreeCamera";
         public virtual void OnSelected() { }
+        public virtual void OnDeselected() { }
     }
     internal sealed partial class FreeCameraController : CameraController
     {
@@ -212,6 +213,7 @@ namespace SP2FreeCamera
         internal FreeCameraController(FreeCameraRuntime runtime) { _runtime = runtime; runtime._freeCameraController = this; }
         private void ResetAutoFovReference() { }
         private void ResetFocusTrackingState() { }
+        private void ResetCustomProjection() { }
         private void SetAppliedFov(float fov) { AppliedFov = fov; }
         private void UpdateCursor() { }
         private void ResetInputSmoothing() { ResetPointerState(); CancelLookSmoothing(); }
@@ -293,6 +295,15 @@ namespace SP2FreeCamera.Tests
                 Require(!controller._lookSmoothingActive, "No inherited roll smoothing on entry");
             }
             passed.Add("Entry resets applied/current/target roll immediately while retaining position, pitch, heading and FOV");
+
+            var cycleGuard = new FreeCameraController(runtime);
+            cycleGuard.OnSelected();
+            Require(cycleGuard.IsActive, "Explicit freecam selection must activate the controller");
+            cycleGuard.OnDeselected();
+            Require(!cycleGuard.IsActive, "Deselected freecam must be skipped by the native camera cycle");
+            cycleGuard.OnSelected();
+            Require(cycleGuard.IsActive, "A later explicit freecam entry must reactivate a new selection");
+            passed.Add("Freecam is active only while selected and cannot become a native next/previous-view target");
 
             var sync = new FreeCameraController(runtime);
             sync.CameraTransform.rotation = Quaternion.Euler(new Vector3(25f, 50f, 315f));
