@@ -42,6 +42,26 @@ plugins, so installing it over an existing setup will not reset Free Camera
 settings. The archive checksum is recorded in
 [`release/SHA256SUMS.txt`](release/SHA256SUMS.txt).
 
+## Upgrading
+
+Close `SimplePlanes 2` completely and download the Windows x64 ZIP from the
+[latest release](https://github.com/EEEureka/SP2FreeCamera/releases/latest).
+Choose one of these methods:
+
+- **Replace only the plugin DLL:** If your existing BepInEx 5 Mono installation
+  works, copy `BepInEx/plugins/SP2FreeCamera.dll` from the new ZIP over the same
+  file in the game directory. Your configuration and other plugins stay in place.
+- **Update the bundled BepInEx files too:** Extract the entire new ZIP into the
+  directory containing `SimplePlanes 2.exe`, and allow matching files and folders
+  to be merged or replaced. The package contains no personal configuration, so
+  your existing settings remain in place.
+- **Start with a clean BepInEx folder:** Only do this if `BepInEx/plugins` has no
+  other plugin DLLs or files you need to keep. Back up
+  `BepInEx/config/local.sp2.freecamera.cfg` and any other data you want to retain,
+  delete the old `BepInEx` folder, then extract the entire new ZIP into the game
+  directory. Restore the saved configuration afterward. Do not delete the folder
+  if other plugins depend on it.
+
 ## Default controls
 
 | Action | Default input |

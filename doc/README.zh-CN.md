@@ -39,6 +39,21 @@ SimplePlanes 2/
 Free Camera 配置。压缩包的 SHA-256 位于
 [`release/SHA256SUMS.txt`](../release/SHA256SUMS.txt)。
 
+## 升级插件
+
+先完全关闭 `SimplePlanes 2`，从 [最新发布页](https://github.com/EEEureka/SP2FreeCamera/releases/latest)
+下载 Windows x64 压缩包，然后任选一种方式：
+
+- **只替换插件 DLL：** 如果当前的 BepInEx 5 Mono 正常工作，把新压缩包里的
+  `BepInEx/plugins/SP2FreeCamera.dll` 覆盖到游戏目录的相同位置。现有配置和其他插件会保留。
+- **同时更新随包附带的 BepInEx：** 将新压缩包的全部内容解压到
+  `SimplePlanes 2.exe` 所在目录，允许合并文件夹并覆盖同名文件。发布包不含个人配置，
+  因此现有设置会保留。
+- **干净替换整个 BepInEx 文件夹：** 仅在 `BepInEx/plugins` 中没有其他需要保留的
+  插件 DLL 或文件时使用。先备份 `BepInEx/config/local.sp2.freecamera.cfg`
+  及其他需要保留的数据，删除旧的 `BepInEx` 文件夹，再将新压缩包的全部内容解压到
+  游戏根目录，最后恢复备份的配置。如果还有其他插件依赖 BepInEx，不要删除整个文件夹。
+
 ## 默认操作
 
 | 操作 | 默认输入 |
