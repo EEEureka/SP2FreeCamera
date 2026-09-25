@@ -9,6 +9,9 @@
 *.user
 *.suo
 
+# Keep forum post drafts local; publish media assets separately when needed.
+/doc/forum/**/*.md
+
 # Release archives are intentionally versioned.
 !/release/
 !/release/*.zip
