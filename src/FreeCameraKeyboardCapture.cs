@@ -103,6 +103,41 @@ namespace SP2FreeCamera
             ScheduleRefresh();
         }
 
+        internal IDisposable RestoreForSerialization(ControllerMap controllerMap)
+        {
+            if (!_captureActive)
+            {
+                return null;
+            }
+
+            SerializationScope scope = null;
+            try
+            {
+                foreach (CapturedBinding captured in _capturedBindings)
+                {
+                    if (!ReferenceEquals(captured.ControllerMap, controllerMap) ||
+                        !captured.WasEnabled || captured.ElementMap.enabled)
+                    {
+                        continue;
+                    }
+
+                    if (scope == null)
+                    {
+                        scope = new SerializationScope(this);
+                    }
+
+                    scope.Restore(captured);
+                }
+
+                return scope;
+            }
+            catch
+            {
+                scope?.Dispose();
+                throw;
+            }
+        }
+
         /// <summary>
         /// Restores every captured element's exact pre-capture enabled state.
         /// Restoration is best-effort per element so one stale Rewired object cannot
@@ -344,7 +379,7 @@ namespace SP2FreeCamera
                     CapturedBinding captured = FindCapturedBinding(elementMap);
                     if (captured == null)
                     {
-                        captured = new CapturedBinding(elementMap, elementMap.enabled);
+                        captured = new CapturedBinding(controllerMap, elementMap, elementMap.enabled);
                         _capturedBindings.Add(captured);
                     }
 
@@ -450,15 +485,57 @@ namespace SP2FreeCamera
 
         private sealed class CapturedBinding
         {
-            internal CapturedBinding(ActionElementMap elementMap, bool wasEnabled)
+            internal CapturedBinding(ControllerMap controllerMap, ActionElementMap elementMap, bool wasEnabled)
             {
+                ControllerMap = controllerMap;
                 ElementMap = elementMap;
                 WasEnabled = wasEnabled;
             }
 
+            internal ControllerMap ControllerMap { get; private set; }
+
             internal ActionElementMap ElementMap { get; private set; }
 
             internal bool WasEnabled { get; private set; }
+        }
+
+        private sealed class SerializationScope : IDisposable
+        {
+            private readonly FreeCameraKeyboardCapture _owner;
+            private readonly List<CapturedBinding> _restoredBindings = new List<CapturedBinding>();
+
+            internal SerializationScope(FreeCameraKeyboardCapture owner)
+            {
+                _owner = owner;
+            }
+
+            internal void Restore(CapturedBinding captured)
+            {
+                _restoredBindings.Add(captured);
+                captured.ElementMap.enabled = true;
+            }
+
+            public void Dispose()
+            {
+                foreach (CapturedBinding captured in _restoredBindings)
+                {
+                    if (!_owner._capturedBindings.Contains(captured))
+                    {
+                        continue;
+                    }
+
+                    try
+                    {
+                        captured.ElementMap.enabled = false;
+                    }
+                    catch (Exception ex)
+                    {
+                        _owner.LogWarning("A free-camera keyboard binding could not be recaptured after saving.", ex);
+                    }
+                }
+
+                _restoredBindings.Clear();
+            }
         }
     }
 }

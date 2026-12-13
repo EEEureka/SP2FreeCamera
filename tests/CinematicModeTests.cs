@@ -275,6 +275,41 @@ namespace SP2FreeCamera.Tests
             Require(w.enabled && !q.enabled && a.enabled && fov.enabled && mode.enabled && Assets.Scripts.Input.InputWrapper.Subscribers == 0, "Exit must restore exact states and remove subscriptions");
             passed.Add("Real capture restores exact Craft/Character states over repeated switches, retains toggles and leaves other maps alone");
 
+            runtime = Reset();
+            w = AddBinding(KeyCode.W);
+            q = AddBinding(KeyCode.Q, enabled: false);
+            a = AddBinding(KeyCode.A, category: 2);
+            var maps = ReInput.players.Player.controllers.maps.Items;
+            maps[0].Elements.Add(q);
+            maps.RemoveAt(1);
+            runtime.TestCapture();
+            var capture = runtime._keyboardCapture;
+            var serializationFailure = new InvalidOperationException("Serialization failed");
+            try
+            {
+                using (capture.RestoreForSerialization(maps[0]))
+                {
+                    Require(w.enabled && !q.enabled && !a.enabled, "Only the map being saved must expose its original states");
+                    using (capture.RestoreForSerialization(maps[0]))
+                    {
+                        Require(w.enabled, "Nested serialization must see the original state");
+                    }
+                    Require(w.enabled, "Nested cleanup must leave the outer serialization state intact");
+                    throw serializationFailure;
+                }
+            }
+            catch (InvalidOperationException ex) when (ReferenceEquals(ex, serializationFailure))
+            {
+                Require(!w.enabled && !q.enabled && !a.enabled, "Failed serialization must return key ownership to the camera");
+            }
+            using (capture.RestoreForSerialization(maps[1]))
+            {
+                Require(a.enabled && !w.enabled, "Character serialization must restore only Character bindings");
+                capture.Restore();
+            }
+            Require(w.enabled && !q.enabled && a.enabled, "Ending capture during serialization must leave the original bindings restored");
+            passed.Add("Map serialization retains original keyboard settings and reasserts capture on exit and failure");
+
             runtime = Reset(); runtime.SetCinematicModeEnabled(false);
             w = AddBinding(KeyCode.W); fov = AddBinding(KeyCode.Equals);
             Assets.Scripts.Input.InputWrapper.ChangeControls();

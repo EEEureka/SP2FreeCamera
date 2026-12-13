@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Assets.Scripts;
 using Assets.Scripts.Craft;
@@ -8,6 +9,7 @@ using Assets.Scripts.Flight.UI;
 using Assets.Scripts.Flight.UI.Targeting;
 using Assets.Scripts.Input;
 using Assets.Scripts.Scenes.Startup;
+using Rewired;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -16,6 +18,12 @@ namespace SP2FreeCamera
 {
     internal sealed class FreeCameraRuntime : MonoBehaviour
     {
+        // 0.7.10 stores this flag separately. In 0.7.11 it is derived from Visible
+        // and a direct call to the old setter prevents Mono from loading the method.
+        private static readonly Action<bool> SetLegacyUiHidden =
+            typeof(FlightUIScript).GetProperty(nameof(FlightUIScript.UIHidden))
+                ?.GetSetMethod()?.CreateDelegate(typeof(Action<bool>)) as Action<bool>;
+
         private Plugin _settings;
         private FreeCameraMenu _menu;
         private FreeCameraQuickMenu _quickMenu;
@@ -45,7 +53,6 @@ namespace SP2FreeCamera
 
         private float _savedFov;
         private bool _savedUiVisible;
-        private bool _savedUiHidden;
         private bool _uiChangedByPlugin;
         private bool _lastObservedUiVisible;
         private bool _hasObservedUiVisibility;
@@ -378,11 +385,7 @@ namespace SP2FreeCamera
             _flightUi = flightUi;
             _savedFov = manager.MainCamera.fieldOfView;
             _savedUiVisible = flightUi.Visible;
-            _savedUiHidden = FlightUIScript.UIHidden;
-            _lastObservedUiVisible = flightUi.Visible;
-            _hasObservedUiVisibility = true;
-            _observedFlightUi = flightUi;
-            FlightUIScript.UIHidden = !flightUi.Visible;
+            RecordFlightUiState(flightUi, _savedUiVisible);
             _uiChangedByPlugin = false;
             _fastMode = false;
 
@@ -537,6 +540,11 @@ namespace SP2FreeCamera
                 cinematic ? _settings.MoveDownKey.Value : KeyCode.None,
                 _settings.ToggleAutoFovKey.Value,
                 _settings.ToggleCinematicModeKey.Value);
+        }
+
+        internal IDisposable RestoreKeyboardBindingsForSerialization(ControllerMap controllerMap)
+        {
+            return _keyboardCapture?.RestoreForSerialization(controllerMap);
         }
 
         internal void SetAutoFovEnabled(bool enabled)
@@ -776,10 +784,7 @@ namespace SP2FreeCamera
             }
 
             flightUi.Visible = visible;
-            FlightUIScript.UIHidden = !visible;
-            _lastObservedUiVisible = visible;
-            _hasObservedUiVisibility = true;
-            _observedFlightUi = flightUi;
+            RecordFlightUiState(flightUi, visible);
 
             if (!visible && closeMenuWhenHidden && _menuVisible)
             {
@@ -1149,38 +1154,23 @@ namespace SP2FreeCamera
             bool ownsCurrentFlightUi = flightUi != null && currentFlightUi == flightUi;
             try
             {
-                if (!ownsCurrentFlightUi)
+                if (ownsCurrentFlightUi)
                 {
-                    if (currentFlightUi != null)
+                    if (_uiChangedByPlugin)
                     {
-                        FlightUIScript.UIHidden = !currentFlightUi.Visible;
+                        flightUi.Visible = _savedUiVisible;
                     }
 
-                    _observedFlightUi = null;
-                    _hasObservedUiVisibility = false;
-                }
-                else if (_uiChangedByPlugin)
-                {
-                    FlightUIScript.UIHidden = _savedUiHidden;
-                    flightUi.Visible = _savedUiVisible;
+                    RecordFlightUiState(flightUi, flightUi.Visible);
                 }
                 else
                 {
-                    FlightUIScript.UIHidden = !flightUi.Visible;
-                }
-
-                if (ownsCurrentFlightUi)
-                {
-                    _observedFlightUi = flightUi;
-                    _lastObservedUiVisible = flightUi.Visible;
-                    _hasObservedUiVisibility = true;
+                    _observedFlightUi = null;
+                    _hasObservedUiVisibility = false;
                 }
             }
             catch (System.Exception exception)
             {
-                FlightUIScript.UIHidden = currentFlightUi != null
-                    ? !currentFlightUi.Visible
-                    : _savedUiHidden;
                 _observedFlightUi = null;
                 _hasObservedUiVisibility = false;
                 Plugin.Log.LogWarning(
@@ -1234,6 +1224,14 @@ namespace SP2FreeCamera
             }
         }
 
+        private void RecordFlightUiState(FlightUIScript flightUi, bool visible)
+        {
+            _observedFlightUi = flightUi;
+            _lastObservedUiVisible = visible;
+            _hasObservedUiVisibility = true;
+            SetLegacyUiHidden?.Invoke(!visible);
+        }
+
         private void SynchronizeFlightUiState()
         {
             FlightSceneScript scene = FlightSceneScript.Instance;
@@ -1246,23 +1244,14 @@ namespace SP2FreeCamera
             }
 
             bool visible = flightUi.Visible;
-            if (_observedFlightUi != flightUi || !_hasObservedUiVisibility)
-            {
-                _observedFlightUi = flightUi;
-                _lastObservedUiVisible = visible;
-                _hasObservedUiVisibility = true;
-                FlightUIScript.UIHidden = !visible;
-                return;
-            }
-
-            if (visible == _lastObservedUiVisible)
+            bool sameUi = _hasObservedUiVisibility && _observedFlightUi == flightUi;
+            if (sameUi && visible == _lastObservedUiVisible)
             {
                 return;
             }
 
-            _lastObservedUiVisible = visible;
-            FlightUIScript.UIHidden = !visible;
-            if (!visible && _menuVisible)
+            RecordFlightUiState(flightUi, visible);
+            if (sameUi && !visible && _menuVisible)
             {
                 SetMenuVisible(false);
             }

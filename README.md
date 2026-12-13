@@ -3,16 +3,16 @@
 # SP2 Free Camera
 
 `SP2 Free Camera` is a local free-camera plugin for the Windows x64 edition of
-`SimplePlanes 2`. The current version is `0.6.12`. It uses the BepInEx 5 Mono x64
-runtime and is built for game version `0.7.8.103`. The plugin only controls the
-local camera and local UI: it does not modify vehicle physics, send network
-messages, or depend on other custom plugins.
+`SimplePlanes 2`. Version [`0.6.13`](doc/releases/v0.6.13.md) uses BepInEx 5 Mono x64
+and supports the flight HUD in `0.7.10.102` and the `0.7.11.102` beta. The plugin
+only controls the local camera and UI. It does not modify vehicle physics, send
+network messages, or depend on other custom plugins.
 
 ## Direct installation
 
 The `release` directory contains a ready-to-install archive:
 
-[`release/SP2FreeCamera-v0.6.12-win-x64.zip`](release/SP2FreeCamera-v0.6.12-win-x64.zip)
+[`release/SP2FreeCamera-v0.6.13-win-x64.zip`](release/SP2FreeCamera-v0.6.13-win-x64.zip)
 
 The archive includes both the Free Camera DLL and the complete BepInEx `5.4.23.5`
 Windows x64 runtime, so BepInEx does not need to be installed separately.

@@ -96,6 +96,22 @@ if ($pluginInfo.FileVersion -ne "$PluginVersion.0" -or $pluginInfo.ProductVersio
     throw "Packaged plugin version does not match the requested release version."
 }
 
+# A build against 0.7.10 can compile successfully but fail on every frame in 0.7.11.
+$cecilPath = Join-Path $resolvedVerify "BepInEx\core\Mono.Cecil.dll"
+[void][Reflection.Assembly]::Load([IO.File]::ReadAllBytes($cecilPath))
+$pluginModule = [Mono.Cecil.ModuleDefinition]::ReadModule($pluginPath)
+try {
+    foreach ($member in $pluginModule.GetMemberReferences()) {
+        if ($member.Name -eq 'set_UIHidden' -and
+            $member.DeclaringType.FullName -eq 'Assets.Scripts.Flight.UI.FlightUIScript') {
+            throw 'The plugin calls the FlightUIScript.UIHidden setter removed in SimplePlanes 2 0.7.11.'
+        }
+    }
+}
+finally {
+    $pluginModule.Dispose()
+}
+
 $bepInExInfo = [Diagnostics.FileVersionInfo]::GetVersionInfo(
     (Join-Path $resolvedVerify "BepInEx\core\BepInEx.dll"))
 if ($bepInExInfo.FileVersion -ne "5.4.23.5") {

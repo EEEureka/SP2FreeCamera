@@ -3,14 +3,15 @@
 # SP2 Free Camera（简体中文）
 
 `SP2 Free Camera` 是适用于 Windows x64 版 `SimplePlanes 2` 的本地自由相机插件。
-当前版本为 `0.6.12`，使用 `BepInEx 5 Mono x64` 加载，已针对游戏版本 `0.7.8.103`
-构建。插件只操作本地相机和本地 UI，不修改载具物理，不发送网络消息，也不依赖其他自定义插件。
+当前版本 [`0.6.13`](releases/v0.6.13.md) 兼容正式版 `0.7.10.102` 和测试版
+`0.7.11.102` 的飞行界面。插件使用 `BepInEx 5 Mono x64` 加载，只操作本地相机和界面，
+不修改载具物理，不发送网络消息，也不依赖其他自定义插件。
 
 ## 直接安装
 
 仓库的 `release` 目录提供可部署压缩包：
 
-[`release/SP2FreeCamera-v0.6.12-win-x64.zip`](../release/SP2FreeCamera-v0.6.12-win-x64.zip)
+[`release/SP2FreeCamera-v0.6.13-win-x64.zip`](../release/SP2FreeCamera-v0.6.13-win-x64.zip)
 
 压缩包已经包含 Free Camera DLL 和完整的 BepInEx `5.4.23.5` Windows x64 运行时，
 不需要另行安装 BepInEx。
